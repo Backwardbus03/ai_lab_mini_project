@@ -25,7 +25,7 @@ def normalize(s: str) -> str:
     return s
 
 
-# --- Skill Extraction ---
+# --- Skill Extraction & Inference ---
 
 DEFAULT_SKILLS = {
     "python", "java", "c", "c++", "c#", ".net", "javascript", "typescript",
@@ -43,6 +43,16 @@ SKILL_SYNONYMS = {
     "dl": "deep learning", "postgresql": "postgres",
 }
 
+SKILL_TRIGGERS = {
+    "management": ["manage", "led a team", "spearheaded", "oversaw", "directed the"],
+    "leadership": ["led", "lead", "mentored", "guided", "directed", "coached"],
+    "communication": ["presented", "authored", "negotiated", "liaised", "wrote"],
+    "problem-solving": ["optimized", "resolved", "troubleshoot", "debugged", "fixed"],
+    "software development": ["developed", "engineered", "built", "coded", "programmed"],
+    "data analysis": ["analyzed", "interpreted", "visualized data", "data model"],
+    "design": ["designed", "prototyped", "wireframed", "ux", "ui"],
+}
+
 
 def canonicalize_skill(tok: str) -> str:
     """Map skill synonyms to a canonical form."""
@@ -53,13 +63,11 @@ def canonicalize_skill(tok: str) -> str:
 def extract_skills(
         text: str, custom_list: Optional[List[str]] = None
 ) -> List[str]:
-    """Extract a sorted list of unique skills from text."""
-    # ... (rest of the function remains the same, it's already clean)
+    """Extract a sorted list of unique explicit skills from text."""
     normalized_text = normalize(text)
     toks = normalized_text.split()
     found_skills = set()
 
-    # Match single words and known bigrams
     for t in toks:
         c = canonicalize_skill(t)
         if c in DEFAULT_SKILLS:
@@ -71,7 +79,6 @@ def extract_skills(
         if bigram in DEFAULT_SKILLS:
             found_skills.add(bigram)
 
-    # Match custom skills provided in requirements
     if custom_list:
         for s in custom_list:
             s_norm = canonicalize_skill(s)
@@ -79,6 +86,18 @@ def extract_skills(
                 found_skills.add(s_norm)
 
     return sorted(list(found_skills))
+
+
+def infer_skills_from_text(resume_text: str) -> List[str]:
+    """Infers skills from descriptive text using trigger phrases."""
+    inferred_skills = set()
+    text = resume_text.lower()
+    for skill, triggers in SKILL_TRIGGERS.items():
+        for trigger in triggers:
+            if trigger in text:
+                inferred_skills.add(skill)
+                break
+    return sorted(list(inferred_skills))
 
 
 # --- Fit Scoring Logic ---
@@ -95,9 +114,9 @@ def tfidf_cosine(a: str, b: str) -> float:
 
 def compute_fit(requirements: dict, resume_text: str) -> Tuple[float, dict]:
     """
-    Calculate a candidate's fit score for an internship based on their resume.
+    Calculate a candidate's fit score for an internship based on their resume,
+    now including inferred skills.
     """
-    # ... (logic is the same, just formatted for PEP 8)
     req_text_parts = requirements.get("skills", []) + requirements.get("education", [])
     if requirements.get("experience"):
         req_text_parts.append(f"{requirements['experience']} years experience")
@@ -106,12 +125,14 @@ def compute_fit(requirements: dict, resume_text: str) -> Tuple[float, dict]:
     sim = tfidf_cosine(req_text, resume_text)
 
     req_skills = {canonicalize_skill(s) for s in requirements.get("skills", [])}
-    cand_skills = set(extract_skills(resume_text, custom_list=list(req_skills)))
+
+    explicit_cand_skills = extract_skills(resume_text, custom_list=list(req_skills))
+    inferred_cand_skills = infer_skills_from_text(resume_text)
+    cand_skills = set(explicit_cand_skills) | set(inferred_cand_skills)
 
     jaccard = len(req_skills & cand_skills) / len(req_skills) if req_skills else 1.0
     skills_score = int(round(jaccard * 100))
 
-    # Experience Score
     req_years = requirements.get("experience", 0)
     cand_years = max(
         [float(m.group(1)) for m in re.finditer(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)", resume_text, re.I)] or [0]
@@ -120,9 +141,8 @@ def compute_fit(requirements: dict, resume_text: str) -> Tuple[float, dict]:
         exp_score = 100
     else:
         ratio = min(1.0, cand_years / req_years)
-        exp_score = int(40 + 60 * ratio)  # Scale from 40 to 100
+        exp_score = int(40 + 60 * ratio)
 
-    # Education Score (Simplified for clarity)
     edu_score = 70 if any(kw in resume_text.lower() for kw in ["b.tech", "bachelor", "master", "mca"]) else 40
 
     weights = {"skills": 0.60, "experience": 0.25, "education": 0.15}
@@ -140,11 +160,12 @@ def compute_fit(requirements: dict, resume_text: str) -> Tuple[float, dict]:
         "semantic_similarity": int(round(sim * 100)),
         "matched_skills": sorted(list(req_skills & cand_skills)),
         "missing_skills": sorted(list(req_skills - cand_skills)),
+        "inferred_skills": inferred_cand_skills,
     }
     return round(overall, 2), breakdown
 
 
-# --- Resume Quality Analysis (Enhanced) ---
+# --- Resume Quality Analysis (Enhanced LanguageTool) ---
 
 ACTION_VERBS = ["built", "developed", "designed", "led", "optimized", "implemented"]
 GENERIC_PHRASES = ["responsible for", "worked on", "team player", "duties included"]
@@ -158,7 +179,6 @@ def resume_quality(resume_text: str) -> Dict[str, object]:
     """
     suggestions = []
 
-    # Generic phrasing check
     for phrase in GENERIC_PHRASES:
         if phrase in resume_text.lower():
             suggestions.append({
@@ -166,21 +186,18 @@ def resume_quality(resume_text: str) -> Dict[str, object]:
                 "context": phrase
             })
 
-    # Passive voice check
     for match in PASSIVE_HINT_PATTERN.finditer(resume_text):
         suggestions.append({
             "message": "Prefer active voice ('I built X') over passive voice ('X was built').",
             "context": match.group(0)
         })
 
-    # Action verb check
     if not any(verb in resume_text.lower() for verb in ACTION_VERBS):
         suggestions.append({
             "message": "Start bullet points with strong action verbs like 'developed', 'optimized', or 'led'.",
             "context": None
         })
 
-    # Readability and grammar (optional)
     readability = {}
     if textstat:
         try:
@@ -191,23 +208,38 @@ def resume_quality(resume_text: str) -> Dict[str, object]:
     grammar_issues = []
     if language_tool_python:
         try:
-            tool = language_tool_python.LanguageTool("en-US")
+            # --- MODIFICATION START ---
+            # Initialize the tool with more advanced, picky rules enabled.
+            tool = language_tool_python.LanguageTool(
+                'en-US',
+                config={
+                    'enabledRules': 'TYPOS,GRAMMAR,UNPAIRED_BRACKETS,PUNCTUATION',
+                    'enabledOnly': False,  # This is key, it enables more than just the basics
+                    'disabledCategories': 'CASING'  # Ignore simple casing issues
+                }
+            )
+            # --- MODIFICATION END ---
+
             matches = tool.check(resume_text)
-            seen = set()
+            seen_sentences = set()
             for m in matches:
-                # Avoid overly simple or common "errors"
+                # You can filter out rules you find too noisy here
                 if m.ruleId in ['MORFOLOGIK_RULE_EN_US', 'UPPERCASE_SENTENCE_START']:
                     continue
 
-                context_snippet = m.context[m.offsetInContext:m.offsetInContext + m.errorLength]
-                if context_snippet not in seen and len(grammar_issues) < 5:
+                context_sentence = m.sentence
+                # --- MODIFICATION START ---
+                # Increased the limit of issues from 5 to 8 for more feedback
+                if context_sentence not in seen_sentences and len(grammar_issues) < 8:
                     grammar_issues.append({
                         "message": m.message,
-                        "context": context_snippet
+                        "context": context_sentence,
+                        "replacements": m.replacements[:3]  # Show up to 3 direct suggestions
                     })
-                    seen.add(context_snippet)
+                    seen_sentences.add(context_sentence)
+                # --- MODIFICATION END ---
         except Exception:
-            pass  # Fail silently if Java isn't installed
+            pass
 
     return {
         "readability": readability,

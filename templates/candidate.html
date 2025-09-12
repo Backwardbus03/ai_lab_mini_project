@@ -49,42 +49,66 @@
 
     function displayResults(data) {
         const container = document.getElementById("results");
-        container.innerHTML = "<h2>Your Top Recommendations</h2>";
+        container.innerHTML = "<h2>Analysis Results</h2>";
 
-        if (!data.recommendations || data.recommendations.length === 0) {
-            container.innerHTML += "<p>No matching internships found. You can still review your resume feedback below!</p>";
+        // --- NEW: Display ATS Friendliness Report ---
+        if (data.ats_report) {
+            const atsCard = document.createElement("div");
+            atsCard.className = "card";
+            const suggestionsHTML = data.ats_report.suggestions.map(s => `<li>${s}</li>`).join("") || "<li>Your resume seems to follow major ATS best practices!</li>";
+            atsCard.innerHTML = `
+                <h3>ATS Friendliness Report (Score: ${data.ats_report.score}/100)</h3>
+                <div class="progress">
+                    <div class="progress-bar" style="width:${data.ats_report.score}%">${data.ats_report.score}</div>
+                </div>
+                <ul>${suggestionsHTML}</ul>
+            `;
+            container.appendChild(atsCard);
         }
 
-        data.recommendations.forEach(r => {
-            const card = document.createElement("div");
-            card.className = "card";
-            card.innerHTML = `
-                <h3>${r.title} (Fit Score: ${r.fit_score.toFixed(1)}%)</h3>
-                <div class="progress"><div class="progress-bar" style="width:${r.fit_score}%">${r.fit_score.toFixed(1)}%</div></div>
-                <p><strong>Matched Skills:</strong> ${r.fit_breakdown.matched_skills.join(", ") || "None"}</p>
-                <p><strong>Missing Skills:</strong> ${r.fit_breakdown.missing_skills.join(", ") || "None"}</p>
-            `;
-            container.appendChild(card);
-        });
+        // Display Recommendations
+        if (data.recommendations && data.recommendations.length > 0) {
+             const recommendationsHeader = document.createElement("h3");
+             recommendationsHeader.textContent = "Top Internship Recommendations";
+             container.appendChild(recommendationsHeader);
 
+            data.recommendations.forEach(r => {
+                const card = document.createElement("div");
+                card.className = "card";
+                const inferredSkillsHTML = r.fit_breakdown.inferred_skills.length > 0
+                    ? `<p><strong>Inferred Skills:</strong> ${r.fit_breakdown.inferred_skills.join(", ")}</p>`
+                    : '';
+
+                card.innerHTML = `
+                    <h4>${r.title} (Fit Score: ${r.fit_score.toFixed(1)}%)</h4>
+                    <div class="progress"><div class="progress-bar" style="width:${r.fit_score}%">${r.fit_score.toFixed(1)}%</div></div>
+                    <p><strong>Matched Skills:</strong> ${r.fit_breakdown.matched_skills.join(", ") || "None"}</p>
+                    ${inferredSkillsHTML}
+                    <p><strong>Missing Skills:</strong> ${r.fit_breakdown.missing_skills.join(", ") || "None"}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Display Resume Quality
         if (data.resume_quality) {
             const qualityCard = document.createElement("div");
             qualityCard.className = "card";
 
-            // Function to create list items with context
             const createListItem = (item) => {
                 let contextHTML = item.context ? ` <span class="context">(Found: "<em>${item.context}</em>")</span>` : "";
-                return `<li>${item.message}${contextHTML}</li>`;
+                let replacementsHTML = item.replacements && item.replacements.length > 0 ? ` <span class="replacements">Suggestions: ${item.replacements.join(', ')}</span>` : '';
+                return `<li>${item.message}${contextHTML}${replacementsHTML}</li>`;
             };
 
-            const grammarHTML = data.resume_quality.grammar_issues.map(createListItem).join("") || "<li>Looks good!</li>";
-            const suggestionsHTML = data.resume_quality.suggestions.map(createListItem).join("") || "<li>No major suggestions.</li>";
+            const grammarHTML = data.resume_quality.grammar_issues.map(createListItem).join("") || "<li>No major grammar issues found.</li>";
+            const suggestionsHTML = data.resume_quality.suggestions.map(createListItem).join("") || "<li>No major style suggestions.</li>";
 
             qualityCard.innerHTML = `
-                <h2>Resume Quality Feedback</h2>
-                <h3>Grammar & Style Issues</h3>
+                <h3>Resume Quality Feedback</h3>
+                <h4>Grammar & Style Issues</h4>
                 <ul>${grammarHTML}</ul>
-                <h3>Suggestions for Improvement</h3>
+                <h4>Suggestions for Improvement</h4>
                 <ul>${suggestionsHTML}</ul>
             `;
             container.appendChild(qualityCard);

@@ -10,6 +10,8 @@ from werkzeug.utils import secure_filename
 from ai_component import compute_fit, resume_quality
 from database import (add_candidate, add_internship, get_all_internships,
                       init_db)
+# --- NEW: Import the ATS checker ---
+from ats_checker import check_ats_friendliness
 
 # --- App Setup ---
 app = Flask(__name__)
@@ -17,7 +19,6 @@ UPLOAD_FOLDER = tempfile.gettempdir()
 ALLOWED_EXTENSIONS = {"pdf", "docx"}
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
-# Initialize the database on startup
 init_db()
 
 
@@ -25,7 +26,7 @@ init_db()
 def allowed_file(filename):
     """Check if the uploaded file has an allowed extension."""
     return "." in filename and \
-           filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+        filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def extract_text_from_file(file_path):
@@ -113,12 +114,16 @@ def get_recommendations_from_resume():
         })
 
     results.sort(key=lambda x: x["fit_score"], reverse=True)
-    quality = resume_quality(resume_text)
+
+    # --- NEW: Call the ATS checker and quality functions ---
+    quality_report = resume_quality(resume_text)
+    ats_report = check_ats_friendliness(resume_text)
 
     return jsonify({
         "candidate_id": candidate_id,
         "recommendations": results[:5],
-        "resume_quality": quality,
+        "resume_quality": quality_report,
+        "ats_report": ats_report,  # Add the ATS report to the response
     })
 
 
