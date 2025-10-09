@@ -2,14 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>PM Internship Scheme</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+  <title>InternMate - AI Internship Recommendations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* General Body Styles */
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background-color: #f4f7f6;
+      color: #333;
+    }
+
+    /* Header Styling */
+    header {
+      background-color: #ffffff;
+      padding: 20px 40px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    /* Main Heading 'InternMate' */
+    header h1 {
+      font-size: 2.5rem; /* Responsive font size */
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(45deg, #007BFF, #00BFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      /* text-fill-color: transparent; */
+    }
+    
+    /* Subheading/Tagline */
+    header p {
+        margin: 5px 0 0 0;
+        font-size: 1rem;
+        color: #555;
+        font-weight: 400;
+    }
+
+    /* Container for Buttons */
+    .container {
+      align-items: center;
+      display: flex;
+      justify-content: center;
+      padding-top: 50px; /* Add some space from the header */
+      gap: 20px; /* Add space between buttons */
+    }
+    
+    /* Button Styling */
+    .btn {
+        display: inline-block;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        background-color: #007BFF;
+        color: white;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+  </style>
 </head>
 <body>
-  <header><h1>AI Internship Recommendation System</h1></header>
+
+  <header>
+    <h1>InternMate</h1>
+    <p>Your AI-Powered Internship Recommendation System</p>
+  </header>
+
   <div class="container">
     <a href="/internship_page" class="btn">Admin: Register Internship</a>
     <a href="/candidate_page" class="btn">Candidate: Find Internships</a>
   </div>
+
 </body>
 </html>

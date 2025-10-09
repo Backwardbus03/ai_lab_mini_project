@@ -2,41 +2,178 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Internship Registration</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+    <title>Internship Registration - InternMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Body Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Consistent Header Styling */
+        header {
+            background-color: #ffffff;
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(45deg, #007BFF, #00BFFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        /* Reusable Card Style */
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        /* Form Styling */
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        button[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: #007BFF;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        /* Table Styling */
+        h2 {
+            margin-top: 40px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        #internshipTable {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        #internshipTable thead tr {
+            background-color: #f8f9fa;
+            text-align: left;
+        }
+        
+        #internshipTable th, #internshipTable td {
+            padding: 12px 15px;
+        }
+        
+        #internshipTable tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        #internshipTable tbody tr:nth-of-type(even) {
+            background-color: #f9f9f9;
+        }
+        
+        #internshipTable tbody tr:hover {
+            background-color: #f1f1f1;
+            cursor: pointer;
+        }
+
+        /* Back Home Link */
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #007BFF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
 <header><h1>Internship Registration</h1></header>
 <div class="container">
-    <form id="internshipForm">
-        <label>Internship ID:</label>
-        <input type="number" name="id" required>
-        <label>Title:</label>
-        <input type="text" name="title" required>
-        <label>Sector:</label>
-        <input type="text" name="sector">
-        <label>Location:</label>
-        <input type="text" name="location">
-        <label>Skills (comma separated):</label>
-        <input type="text" name="skills">
-        <label>Experience (years):</label>
-        <input type="number" name="experience">
-        <label>Education (comma separated):</label>
-        <input type="text" name="education">
-        <button type="submit">Register Internship</button>
-    </form>
+    <div class="card">
+        <form id="internshipForm">
+            <label>Internship ID:</label>
+            <input type="number" name="id" required>
+            <label>Title:</label>
+            <input type="text" name="title" required>
+            <label>Sector:</label>
+            <input type="text" name="sector">
+            <label>Location:</label>
+            <input type="text" name="location">
+            <label>Skills (comma separated):</label>
+            <input type="text" name="skills">
+            <label>Experience (years):</label>
+            <input type="number" name="experience">
+            <label>Education (comma separated):</label>
+            <input type="text" name="education">
+            <button type="submit">Register Internship</button>
+        </form>
+    </div>
+
     <h2>Registered Internships</h2>
-    <table id="internshipTable">
-        <thead>
-        <tr>
-            <th>ID</th><th>Title</th><th>Sector</th><th>Location</th><th>Skills</th><th>Experience</th>
-        </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+    <div class="card">
+        <table id="internshipTable">
+            <thead>
+            <tr>
+                <th>ID</th><th>Title</th><th>Sector</th><th>Location</th><th>Skills</th><th>Experience</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    
     <a href="/" class="back-link">← Back Home</a>
 </div>
 <script>
+    // Your JavaScript remains the same
     async function loadInternships() {
         const res = await fetch("/internships");
         const internships = await res.json();

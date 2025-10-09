@@ -2,118 +2,308 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Find Internships</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+    <title>Find Internships - InternMate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Body Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Consistent Header Styling */
+        header {
+            background-color: #ffffff;
+            padding: 20px 40px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(45deg, #007BFF, #00BFFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Form Styling */
+        #candidateForm {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box; /* Important for padding and width */
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input[type="file"]::file-selector-button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background-color: #0056b3;
+        }
+
+        button[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #007BFF;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out, transform 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        /* Loading Indicator with Spinner */
+        #loading {
+            text-align: center;
+            color: #555;
+        }
+        #loading::before {
+            content: '';
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border: 3px solid rgba(0, 123, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: #007BFF;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Card Styling */
+        #results h2, #results h3 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: #fff;
+            margin-bottom: 20px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #007BFF;
+        }
+        .card.error {
+            border-left-color: #dc3545;
+        }
+        .card h3, .card h4 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+
+        /* Progress Bar Styling */
+        .progress {
+            background-color: #e9ecef;
+            border-radius: 8px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        .progress-bar {
+            background: linear-gradient(45deg, #00BFFF, #007BFF);
+            color: white;
+            text-align: center;
+            height: 100%;
+            font-weight: 600;
+            font-size: 0.8rem;
+            line-height: 20px;
+            transition: width 0.6s ease;
+        }
+        
+        /* List & Feedback Styling */
+        .card ul {
+            padding-left: 20px;
+        }
+        .card ul li {
+            margin-bottom: 8px;
+        }
+        .context {
+            color: #555;
+            font-style: italic;
+        }
+        .replacements {
+            font-weight: 600;
+            color: #28a745;
+        }
+        
+        /* Back Home Link */
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #007BFF;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
-<header><h1>Find Your Perfect Internship</h1></header>
-<div class="container">
-    <form id="candidateForm">
-        <label for="name">Your Name:</label>
-        <input type="text" id="name" name="name" required>
-        <label for="resumeFile">Upload Your Resume (.pdf, .docx):</label>
-        <input type="file" id="resumeFile" name="file" accept=".pdf,.docx" required>
-        <button type="submit">Get Recommendations</button>
-    </form>
-    <div id="loading" style="display:none; margin-top: 20px;">
-        <p>Analyzing your resume and finding the best matches... Please wait.</p>
+    <header>
+        <h1>Find Your Perfect Internship</h1>
+    </header>
+    <div class="container">
+        <form id="candidateForm">
+            <label for="name">Your Name:</label>
+            <input type="text" id="name" name="name" required>
+            <label for="resumeFile">Upload Your Resume (.pdf, .docx):</label>
+            <input type="file" id="resumeFile" name="file" accept=".pdf,.docx" required>
+            <button type="submit">Get Recommendations</button>
+        </form>
+        <div id="loading" style="display:none;">
+            <p>Analyzing your resume and finding the best matches... Please wait.</p>
+        </div>
+        <div id="results"></div>
+        <a href="/" class="back-link">← Back Home</a>
     </div>
-    <div id="results" style="margin-top:20px;"></div>
-    <p><a href="/">← Back Home</a></p>
-</div>
 
-<script>
-    document.getElementById("candidateForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const formData = new FormData(e.target);
-        const resultsContainer = document.getElementById("results");
-        const loadingIndicator = document.getElementById("loading");
+    <script>
+        // Your JavaScript remains the same
+        document.getElementById("candidateForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultsContainer = document.getElementById("results");
+            const loadingIndicator = document.getElementById("loading");
 
-        resultsContainer.innerHTML = "";
-        loadingIndicator.style.display = "block";
+            resultsContainer.innerHTML = "";
+            loadingIndicator.style.display = "block";
 
-        try {
-            const res = await fetch("/recommendations", { method: "POST", body: formData });
-            if (!res.ok) {
-                const errorData = await res.json();
-                throw new Error(errorData.error || "An unknown error occurred.");
+            try {
+                const res = await fetch("/recommendations", { method: "POST", body: formData });
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.error || "An unknown error occurred.");
+                }
+                const data = await res.json();
+                displayResults(data);
+            } catch (error) {
+                resultsContainer.innerHTML = `<div class="card error"><p><strong>Error:</strong> ${error.message}</p></div>`;
+            } finally {
+                loadingIndicator.style.display = "none";
             }
-            const data = await res.json();
-            displayResults(data);
-        } catch (error) {
-            resultsContainer.innerHTML = `<div class="card error"><p><strong>Error:</strong> ${error.message}</p></div>`;
-        } finally {
-            loadingIndicator.style.display = "none";
-        }
-    });
+        });
 
-    function displayResults(data) {
-        const container = document.getElementById("results");
-        container.innerHTML = "<h2>Analysis Results</h2>";
+        function displayResults(data) {
+            const container = document.getElementById("results");
+            container.innerHTML = "<h2>Analysis Results</h2>";
 
-        // --- NEW: Display ATS Friendliness Report ---
-        if (data.ats_report) {
-            const atsCard = document.createElement("div");
-            atsCard.className = "card";
-            const suggestionsHTML = data.ats_report.suggestions.map(s => `<li>${s}</li>`).join("") || "<li>Your resume seems to follow major ATS best practices!</li>";
-            atsCard.innerHTML = `
-                <h3>ATS Friendliness Report (Score: ${data.ats_report.score}/100)</h3>
-                <div class="progress">
-                    <div class="progress-bar" style="width:${data.ats_report.score}%">${data.ats_report.score}</div>
-                </div>
-                <ul>${suggestionsHTML}</ul>
-            `;
-            container.appendChild(atsCard);
-        }
-
-        // Display Recommendations
-        if (data.recommendations && data.recommendations.length > 0) {
-             const recommendationsHeader = document.createElement("h3");
-             recommendationsHeader.textContent = "Top Internship Recommendations";
-             container.appendChild(recommendationsHeader);
-
-            data.recommendations.forEach(r => {
-                const card = document.createElement("div");
-                card.className = "card";
-                const inferredSkillsHTML = r.fit_breakdown.inferred_skills.length > 0
-                    ? `<p><strong>Inferred Skills:</strong> ${r.fit_breakdown.inferred_skills.join(", ")}</p>`
-                    : '';
-
-                card.innerHTML = `
-                    <h4>${r.title} (Fit Score: ${r.fit_score.toFixed(1)}%)</h4>
-                    <div class="progress"><div class="progress-bar" style="width:${r.fit_score}%">${r.fit_score.toFixed(1)}%</div></div>
-                    <p><strong>Matched Skills:</strong> ${r.fit_breakdown.matched_skills.join(", ") || "None"}</p>
-                    ${inferredSkillsHTML}
-                    <p><strong>Missing Skills:</strong> ${r.fit_breakdown.missing_skills.join(", ") || "None"}</p>
+            // --- NEW: Display ATS Friendliness Report ---
+            if (data.ats_report) {
+                const atsCard = document.createElement("div");
+                atsCard.className = "card";
+                const suggestionsHTML = data.ats_report.suggestions.map(s => `<li>${s}</li>`).join("") || "<li>Your resume seems to follow major ATS best practices!</li>";
+                atsCard.innerHTML = `
+                    <h3>ATS Friendliness Report (Score: ${data.ats_report.score}/100)</h3>
+                    <div class="progress">
+                        <div class="progress-bar" style="width:${data.ats_report.score}%">${data.ats_report.score}</div>
+                    </div>
+                    <ul>${suggestionsHTML}</ul>
                 `;
-                container.appendChild(card);
-            });
+                container.appendChild(atsCard);
+            }
+
+            // Display Recommendations
+            if (data.recommendations && data.recommendations.length > 0) {
+                  const recommendationsHeader = document.createElement("h3");
+                  recommendationsHeader.textContent = "Top Internship Recommendations";
+                  container.appendChild(recommendationsHeader);
+
+                data.recommendations.forEach(r => {
+                    const card = document.createElement("div");
+                    card.className = "card";
+                    const inferredSkillsHTML = r.fit_breakdown.inferred_skills.length > 0
+                        ? `<p><strong>Inferred Skills:</strong> ${r.fit_breakdown.inferred_skills.join(", ")}</p>`
+                        : '';
+
+                    card.innerHTML = `
+                        <h4>${r.title} (Fit Score: ${r.fit_score.toFixed(1)}%)</h4>
+                        <div class="progress"><div class="progress-bar" style="width:${r.fit_score}%">${r.fit_score.toFixed(1)}%</div></div>
+                        <p><strong>Matched Skills:</strong> ${r.fit_breakdown.matched_skills.join(", ") || "None"}</p>
+                        ${inferredSkillsHTML}
+                        <p><strong>Missing Skills:</strong> ${r.fit_breakdown.missing_skills.join(", ") || "None"}</p>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+
+            // Display Resume Quality
+            if (data.resume_quality) {
+                const qualityCard = document.createElement("div");
+                qualityCard.className = "card";
+
+                const createListItem = (item) => {
+                    let contextHTML = item.context ? ` <span class="context">(Found: "<em>${item.context}</em>")</span>` : "";
+                    let replacementsHTML = item.replacements && item.replacements.length > 0 ? ` <span class="replacements">Suggestions: ${item.replacements.join(', ')}</span>` : '';
+                    return `<li>${item.message}${contextHTML}${replacementsHTML}</li>`;
+                };
+
+                const grammarHTML = data.resume_quality.grammar_issues.map(createListItem).join("") || "<li>No major grammar issues found.</li>";
+                const suggestionsHTML = data.resume_quality.suggestions.map(createListItem).join("") || "<li>No major style suggestions.</li>";
+
+                qualityCard.innerHTML = `
+                    <h3>Resume Quality Feedback</h3>
+                    <h4>Grammar & Style Issues</h4>
+                    <ul>${grammarHTML}</ul>
+                    <h4>Suggestions for Improvement</h4>
+                    <ul>${suggestionsHTML}</ul>
+                `;
+                container.appendChild(qualityCard);
+            }
         }
-
-        // Display Resume Quality
-        if (data.resume_quality) {
-            const qualityCard = document.createElement("div");
-            qualityCard.className = "card";
-
-            const createListItem = (item) => {
-                let contextHTML = item.context ? ` <span class="context">(Found: "<em>${item.context}</em>")</span>` : "";
-                let replacementsHTML = item.replacements && item.replacements.length > 0 ? ` <span class="replacements">Suggestions: ${item.replacements.join(', ')}</span>` : '';
-                return `<li>${item.message}${contextHTML}${replacementsHTML}</li>`;
-            };
-
-            const grammarHTML = data.resume_quality.grammar_issues.map(createListItem).join("") || "<li>No major grammar issues found.</li>";
-            const suggestionsHTML = data.resume_quality.suggestions.map(createListItem).join("") || "<li>No major style suggestions.</li>";
-
-            qualityCard.innerHTML = `
-                <h3>Resume Quality Feedback</h3>
-                <h4>Grammar & Style Issues</h4>
-                <ul>${grammarHTML}</ul>
-                <h4>Suggestions for Improvement</h4>
-                <ul>${suggestionsHTML}</ul>
-            `;
-            container.appendChild(qualityCard);
-        }
-    }
-</script>
+    </script>
 </body>
 </html>
